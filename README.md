@@ -35,7 +35,7 @@ Los productos móviles son datos demostrativos locales. La aplicación todavía 
 
 - `web`: CRUD desarrollado con Django.
 - `mobile`: prototipo móvil desarrollado con Flutter.
-- `FoodPlease.apk`: aplicación Android instalable.
+- El APK instalable se encuentra disponible en [GitHub Releases](https://github.com/Helector/FoodPlease-SUMATIVA3/releases/latest).
 
 ## Ejecutar la plataforma web
 
