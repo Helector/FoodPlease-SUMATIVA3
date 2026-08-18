@@ -1,0 +1,78 @@
+{% extends "movies/fragments/base.html" %}
+{% load humanize %}
+
+{% block title %}{{ product.nombre }} | FoodPlease{% endblock %}
+
+{% block main-content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            {% if product.imagen %}
+                <img
+                    src="{{ product.imagen.url }}"
+                    class="card-img-top"
+                    alt="{{ product.nombre }}"
+                    style="max-height: 380px; object-fit: cover;"
+                >
+            {% endif %}
+
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h1 class="h3">{{ product.nombre }}</h1>
+                        <p class="text-muted">
+                            {{ product.categoria.nombre }}
+                        </p>
+                    </div>
+
+                    {% if product.disponible %}
+                        <span class="badge text-bg-success">Disponible</span>
+                    {% else %}
+                        <span class="badge text-bg-secondary">No disponible</span>
+                    {% endif %}
+                </div>
+
+                <p>{{ product.descripcion }}</p>
+
+                <p class="fs-4 fw-bold text-primary">
+                    ${{ product.precio|intcomma }}
+                </p>
+
+                <hr>
+
+                <p class="small text-muted mb-1">
+                    Creado: {{ product.creado|date:"d/m/Y H:i" }}
+                </p>
+
+                <p class="small text-muted">
+                    Última actualización:
+                    {{ product.actualizado|date:"d/m/Y H:i" }}
+                </p>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a
+                        href="{% url 'movies:product-list' %}"
+                        class="btn btn-outline-secondary"
+                    >
+                        Volver
+                    </a>
+
+                    <a
+                        href="{% url 'movies:product-update' product.pk %}"
+                        class="btn btn-primary"
+                    >
+                        Editar
+                    </a>
+
+                    <a
+                        href="{% url 'movies:product-delete' product.pk %}"
+                        class="btn btn-outline-danger"
+                    >
+                        Eliminar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

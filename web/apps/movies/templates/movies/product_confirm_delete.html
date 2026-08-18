@@ -1,0 +1,41 @@
+{% extends "movies/fragments/base.html" %}
+
+{% block title %}Eliminar producto | FoodPlease{% endblock %}
+
+{% block main-content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body p-4">
+                <h1 class="h3 text-danger">Eliminar producto</h1>
+
+                <p>
+                    ¿Confirmas la eliminación de
+                    <strong>{{ product.nombre }}</strong>?
+                </p>
+
+                <p class="text-muted">
+                    Esta acción no se puede deshacer.
+                </p>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a
+                            href="{% url 'movies:product-list' %}"
+                            class="btn btn-outline-secondary"
+                        >
+                            Cancelar
+                        </a>
+
+                        <button type="submit" class="btn btn-danger">
+                            Confirmar eliminación
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

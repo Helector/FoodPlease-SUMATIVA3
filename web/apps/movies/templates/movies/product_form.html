@@ -1,0 +1,119 @@
+{% extends "movies/fragments/base.html" %}
+
+{% block title %}{{ title }} | FoodPlease{% endblock %}
+
+{% block main-content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-4">
+            <h1 class="h3">{{ title }}</h1>
+            <p class="text-muted">
+                Completa la información del producto.
+            </p>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    {% for error in form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.nombre.id_for_label }}" class="form-label">
+                            {{ form.nombre.label }}
+                        </label>
+                        {{ form.nombre }}
+
+                        {% for error in form.nombre.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.descripcion.id_for_label }}" class="form-label">
+                            {{ form.descripcion.label }}
+                        </label>
+                        {{ form.descripcion }}
+
+                        {% for error in form.descripcion.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.precio.id_for_label }}" class="form-label">
+                                {{ form.precio.label }}
+                            </label>
+                            {{ form.precio }}
+
+                            <div class="form-text">
+                                Precio expresado en pesos chilenos.
+                            </div>
+
+                            {% for error in form.precio.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.categoria.id_for_label }}" class="form-label">
+                                {{ form.categoria.label }}
+                            </label>
+                            {{ form.categoria }}
+
+                            {% for error in form.categoria.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.imagen.id_for_label }}" class="form-label">
+                            {{ form.imagen.label }}
+                        </label>
+                        {{ form.imagen }}
+
+                        <div class="form-text">
+                            La imagen es opcional.
+                        </div>
+
+                        {% for error in form.imagen.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-check mb-4">
+                        {{ form.disponible }}
+
+                        <label
+                            for="{{ form.disponible.id_for_label }}"
+                            class="form-check-label"
+                        >
+                            Producto disponible para la venta
+                        </label>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a
+                            href="{% url 'movies:product-list' %}"
+                            class="btn btn-outline-secondary"
+                        >
+                            Cancelar
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            Guardar producto
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
