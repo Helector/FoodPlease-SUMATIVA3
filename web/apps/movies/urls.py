@@ -27,6 +27,12 @@ path(
     views.category_delete,
     name="category-delete",
 ),
+    # API utilizada por la aplicación móvil.
+path(
+    "api/productos/",
+    views.api_product_list,
+    name="api-product-list",
+),
 
     # CRUD de productos.
     path("productos/", views.product_list, name="product-list"),

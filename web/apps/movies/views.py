@@ -3,9 +3,12 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
 
 from .forms import CategoriaForm, LoginForm, ProductoForm
 from .models import Categoria, Producto
+from .serializers import ProductoSerializer
 
 
 def log_in(request):
@@ -224,3 +227,17 @@ def category_delete(request, pk):
         "movies/category/category_confirm_delete.html",
         {"category": category},
     )
+
+@api_view(["GET"])
+def api_product_list(request):
+    """Entrega los productos registrados en FoodPlease mediante la API."""
+
+    products = Producto.objects.select_related("categoria").all()
+
+    serializer = ProductoSerializer(
+        products,
+        many=True,
+        context={"request": request},
+    )
+
+    return Response(serializer.data)

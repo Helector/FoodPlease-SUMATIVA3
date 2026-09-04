@@ -1,0 +1,78 @@
+[
+{
+  "model": "movies.categoria",
+  "pk": 1,
+  "fields": {
+    "nombre": "Hamburguesas",
+    "descripcion": "Hamburguesas tradicionales y especiales",
+    "creado": "2026-07-27T00:36:56.930Z",
+    "actualizado": "2026-07-27T00:36:56.931Z"
+  }
+},
+{
+  "model": "movies.categoria",
+  "pk": 2,
+  "fields": {
+    "nombre": "Bebidas",
+    "descripcion": "Bebidas frías, jugos y aguas disponibles en el local",
+    "creado": "2026-07-27T00:37:16.795Z",
+    "actualizado": "2026-07-27T00:43:46.162Z"
+  }
+},
+{
+  "model": "movies.producto",
+  "pk": 1,
+  "fields": {
+    "nombre": "Hamburguesa clásica",
+    "descripcion": "Hamburguesa con carne, queso, tomate y lechuga",
+    "precio": 5990,
+    "imagen": "",
+    "disponible": true,
+    "categoria": 1,
+    "creado": "2026-07-27T00:41:08.178Z",
+    "actualizado": "2026-07-27T00:41:08.178Z"
+  }
+},
+{
+  "model": "movies.producto",
+  "pk": 3,
+  "fields": {
+    "nombre": "Hamburguesa vegetariana",
+    "descripcion": "Hamburguesa de vegetales con queso, tomate y lechuga",
+    "precio": 6990,
+    "imagen": "",
+    "disponible": true,
+    "categoria": 1,
+    "creado": "2026-07-27T01:15:19.132Z",
+    "actualizado": "2026-07-27T01:15:19.132Z"
+  }
+},
+{
+  "model": "movies.producto",
+  "pk": 4,
+  "fields": {
+    "nombre": "Bebida individual",
+    "descripcion": "Bebida fría en formato individual",
+    "precio": 1590,
+    "imagen": "",
+    "disponible": true,
+    "categoria": 2,
+    "creado": "2026-07-27T01:15:45.723Z",
+    "actualizado": "2026-07-27T01:15:45.723Z"
+  }
+},
+{
+  "model": "movies.producto",
+  "pk": 5,
+  "fields": {
+    "nombre": "Agua mineral",
+    "descripcion": "Agua mineral sin gas",
+    "precio": 1200,
+    "imagen": "",
+    "disponible": true,
+    "categoria": 2,
+    "creado": "2026-07-27T01:16:15.039Z",
+    "actualizado": "2026-09-04T10:54:55.423Z"
+  }
+}
+]
