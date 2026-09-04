@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 void main() {
   runApp(const FoodPleaseApp());
@@ -39,56 +42,92 @@ class FoodPleaseApp extends StatelessWidget {
   }
 }
 
-// Modelo sencillo para representar productos demostrativos.
-// Estos datos no provienen todavía de una base de datos.
+// Dirección utilizada por el emulador Android para acceder al
+// servidor Django que se ejecuta en el computador.
+const String apiProductsUrl =
+    'https://foodplease-sumativa3-production.up.railway.app/api/productos/';
+
+// Modelo utilizado por Flutter para representar los productos
+// recibidos desde la API de Django.
 class Product {
+  final int id;
   final String name;
   final String description;
   final String category;
   final int price;
-  final IconData icon;
+  final bool available;
+  final String? imageUrl;
 
   const Product({
+    required this.id,
     required this.name,
     required this.description,
     required this.category,
     required this.price,
-    required this.icon,
+    required this.available,
+    this.imageUrl,
   });
+
+  factory Product.fromJson(Map<String, dynamic> json) {
+    return Product(
+      id: (json['id'] as num).toInt(),
+      name: json['nombre'].toString(),
+      description: json['descripcion'].toString(),
+      category: json['categoria'].toString(),
+      price: (json['precio'] as num).toInt(),
+      available: json['disponible'] == true,
+      imageUrl: json['imagen']?.toString(),
+    );
+  }
+
+  // Se conserva un icono local únicamente para la representación visual.
+  // Los datos del producto sí provienen de Django.
+  IconData get icon {
+    final value = category.toLowerCase();
+
+    if (value.contains('bebida')) {
+      return Icons.local_drink;
+    }
+    if (value.contains('pizza')) {
+      return Icons.local_pizza;
+    }
+    if (value.contains('ensalada')) {
+      return Icons.eco;
+    }
+    if (value.contains('hamburguesa')) {
+      return Icons.lunch_dining;
+    }
+
+    return Icons.restaurant;
+  }
 }
 
-// Productos locales utilizados únicamente para mostrar el mockup.
-const List<Product> demoProducts = [
-  Product(
-    name: 'Hamburguesa clásica',
-    description:
-        'Hamburguesa con carne, queso, tomate, lechuga y salsa de la casa.',
-    category: 'Hamburguesas',
-    price: 6490,
-    icon: Icons.lunch_dining,
-  ),
-  Product(
-    name: 'Pizza vegetariana',
-    description: 'Pizza con queso, tomate, pimentón, aceitunas y champiñones.',
-    category: 'Pizzas',
-    price: 7490,
-    icon: Icons.local_pizza,
-  ),
-  Product(
-    name: 'Ensalada César',
-    description: 'Ensalada fresca con lechuga, pollo, queso y aderezo César.',
-    category: 'Ensaladas',
-    price: 5490,
-    icon: Icons.eco,
-  ),
-  Product(
-    name: 'Bebida individual',
-    description: 'Bebida fría en formato individual.',
-    category: 'Bebidas',
-    price: 1500,
-    icon: Icons.local_drink,
-  ),
-];
+// Obtiene los productos reales registrados en Django.
+Future<List<Product>> fetchProducts() async {
+  final response = await http
+      .get(Uri.parse(apiProductsUrl))
+      .timeout(const Duration(seconds: 10));
+
+  if (response.statusCode != 200) {
+    throw Exception(
+      'La API respondió con código ${response.statusCode}.',
+    );
+  }
+
+  final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+
+  if (decoded is! List) {
+    throw Exception('La respuesta de la API no tiene el formato esperado.');
+  }
+
+  return decoded
+      .map(
+        (item) => Product.fromJson(
+          Map<String, dynamic>.from(item as Map),
+        ),
+      )
+      .toList();
+}
 
 // Convierte 6490 en $6.490 sin instalar dependencias adicionales.
 String formatPrice(int price) {
@@ -178,104 +217,185 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-// Pantalla 2: listado demostrativo de productos.
-class MenuScreen extends StatelessWidget {
+// Pantalla 2: productos obtenidos desde la API de Django.
+class MenuScreen extends StatefulWidget {
   const MenuScreen({super.key});
+
+  @override
+  State<MenuScreen> createState() => _MenuScreenState();
+}
+
+class _MenuScreenState extends State<MenuScreen> {
+  late Future<List<Product>> _products;
+
+  @override
+  void initState() {
+    super.initState();
+    _products = fetchProducts();
+  }
+
+  void _reloadProducts() {
+    setState(() {
+      _products = fetchProducts();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Menú FoodPlease')),
-      body: ListView(
-        padding: const EdgeInsets.all(18),
-        children: [
-          Text(
-            '¿Qué deseas pedir?',
-            style: Theme.of(
-              context,
-            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+      appBar: AppBar(
+        title: const Text('Menú FoodPlease'),
+        actions: [
+          IconButton(
+            onPressed: _reloadProducts,
+            tooltip: 'Actualizar productos',
+            icon: const Icon(Icons.refresh),
           ),
-          const SizedBox(height: 6),
-          const Text('Selecciona un producto para consultar su información.'),
-          const SizedBox(height: 16),
-          const Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Chip(label: Text('Todos')),
-              Chip(label: Text('Hamburguesas')),
-              Chip(label: Text('Pizzas')),
-              Chip(label: Text('Bebidas')),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ...demoProducts.map(
-            (product) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Card(
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            ProductDetailScreen(product: product),
-                      ),
-                    );
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 72,
-                          height: 72,
-                          decoration: BoxDecoration(
-                            color: foodOrange.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Icon(
-                            product.icon,
-                            size: 40,
-                            color: foodOrange,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+        ],
+      ),
+      body: FutureBuilder<List<Product>>(
+        future: _products,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.cloud_off, size: 64),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'No fue posible obtener los productos desde FoodPlease.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '${snapshot.error}',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton.icon(
+                      onPressed: _reloadProducts,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Reintentar'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          final products = snapshot.data ?? [];
+
+          if (products.isEmpty) {
+            return const Center(
+              child: Text('No existen productos registrados.'),
+            );
+          }
+
+          return RefreshIndicator(
+            onRefresh: () async {
+              _reloadProducts();
+              await _products;
+            },
+            child: ListView(
+              padding: const EdgeInsets.all(18),
+              children: [
+                Text(
+                  '¿Qué deseas pedir?',
+                  style: Theme.of(context)
+                      .textTheme
+                      .headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Productos sincronizados con la plataforma web.',
+                ),
+                const SizedBox(height: 18),
+                ...products.map(
+                  (product) => Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  ProductDetailScreen(product: product),
+                            ),
+                          );
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Row(
                             children: [
-                              Text(
-                                product.name,
-                                style: const TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.bold,
+                              Container(
+                                width: 72,
+                                height: 72,
+                                decoration: BoxDecoration(
+                                  color: foodOrange.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(14),
                                 ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(product.category),
-                              const SizedBox(height: 6),
-                              Text(
-                                formatPrice(product.price),
-                                style: const TextStyle(
+                                child: Icon(
+                                  product.icon,
+                                  size: 40,
                                   color: foodOrange,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      product.name,
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(product.category),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      product.available
+                                          ? 'Disponible'
+                                          : 'No disponible',
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      formatPrice(product.price),
+                                      style: const TextStyle(
+                                        color: foodOrange,
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(Icons.chevron_right),
                             ],
                           ),
                         ),
-                        const Icon(Icons.chevron_right),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -320,11 +440,18 @@ class ProductDetailScreen extends StatelessWidget {
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           const SizedBox(height: 18),
-          const Row(
+          Row(
             children: [
-              Icon(Icons.check_circle, color: Colors.green),
-              SizedBox(width: 8),
-              Text('Producto disponible'),
+              Icon(
+                product.available ? Icons.check_circle : Icons.cancel,
+                color: product.available ? Colors.green : Colors.red,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                product.available
+                    ? 'Producto disponible'
+                    : 'Producto no disponible',
+              ),
             ],
           ),
           const SizedBox(height: 20),
@@ -337,16 +464,22 @@ class ProductDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 28),
           FilledButton.icon(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => CartScreen(product: product),
-                ),
-              );
-            },
+            onPressed: product.available
+                ? () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CartScreen(product: product),
+                      ),
+                    );
+                  }
+                : null,
             icon: const Icon(Icons.shopping_cart),
-            label: const Text('Agregar al carrito'),
+            label: Text(
+              product.available
+                  ? 'Agregar al carrito'
+                  : 'Producto no disponible',
+            ),
           ),
         ],
       ),
@@ -514,3 +647,4 @@ class ConfirmationScreen extends StatelessWidget {
     );
   }
 }
+
