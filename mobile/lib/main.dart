@@ -45,7 +45,7 @@ class FoodPleaseApp extends StatelessWidget {
 // Dirección utilizada por el emulador Android para acceder al
 // servidor Django que se ejecuta en el computador.
 const String apiProductsUrl =
-    'https://foodplease-sumativa3-production.up.railway.app/api/productos/';
+    'https://foodplease-sumativa3-production-f720.up.railway.app/api/productos/';
 
 // Modelo utilizado por Flutter para representar los productos
 // recibidos desde la API de Django.
@@ -647,4 +647,5 @@ class ConfirmationScreen extends StatelessWidget {
     );
   }
 }
+
 
